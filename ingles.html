@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inglés de planta</title>
-<meta name="claude:search" content="App para practicar inglés de fábrica desde el celular. Eliges una situación de trabajo, escuchas la frase en inglés, contestas hablando o escribiendo y una torreta de luces te dice si se entendió. Pantallas naranjas y blancas. Tutor de inglés, conversación, maquiladora, parecida a YayTalk.">
+<meta name="claude:search" content="App para practicar inglés de fábrica desde el celular. Eliges una situación de trabajo y platicas por voz: la app te habla, te explica en español qué contestar, te escucha por el micrófono y te responde hablando. Una torreta de luces marca si se entendió. Pantallas naranjas y blancas. Tutor de inglés, conversación, maquiladora, parecida a YayTalk.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#191512);--ink:light-dark(#1d1713,#f7f0ea);--soft:light-dark(#6a5d54,#b9aba0);--line:light-dark(#e6dcd4,#3b322c);--fill:light-dark(#f6efe9,#28211d);--org:#ff7a1f;--on:#1d1713;--ok:light-dark(#137a3d,#5fd58d);--mid:light-dark(#8a5a00,#ffc845);--bad:light-dark(#b3261e,#ff8f85)}
@@ -51,6 +51,7 @@ input{flex:1;font:17px Barlow,system-ui,sans-serif;color:inherit;background:var(
 #res{margin-top:20px;padding:18px;background:var(--fill);border-radius:12px}
 #res h3.g{color:var(--ok)}#res h3.y{color:var(--mid)}#res h3.r{color:var(--bad)}
 .words{font-size:22px;font-weight:600;line-height:1.4;margin:8px 0}.words .n{color:var(--bad);text-decoration:underline;text-underline-offset:4px}.words .o{color:var(--ok)}
+summary{cursor:pointer;padding:12px 0;font-weight:600}#mic.talk{background:var(--fill);color:var(--ink)}#guide{margin-top:10px}#warn{background:var(--fill);border-radius:12px;padding:18px;margin-bottom:28px}#warn a{margin-top:12px}
 .note{margin-top:14px;font-size:15px;color:var(--soft)}
 .miss li{padding:12px 0;border-top:1px solid var(--line)}.miss ul{list-style:none;padding:0;margin:10px 0}.miss b{display:block;font-size:19px}
 .rate button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -60,11 +61,15 @@ input{flex:1;font:17px Barlow,system-ui,sans-serif;color:inherit;background:var(
 <body>
 <main id="home">
  <div class="top"><div class="in hero">
-  <div><h1>Inglés de planta</h1><p>Practica lo que sí vas a decir en la fábrica.</p>
+  <div><h1>Inglés de planta</h1><p>Ella te habla, tú contestas con tu voz.</p>
    <div class="nums"><div><b id="nDays">0</b>días seguidos</div><div><b id="nOk">0</b>frases dichas</div></div></div>
   <div class="tower" id="tHome" data-on="g" aria-hidden="true"><i class="cap"></i><i class="lamp r"></i><i class="lamp y"></i><i class="lamp g"></i><i class="pole"></i><i class="foot"></i></div>
  </div></div>
- <div class="in"><h2>Elige una situación</h2><ul class="list" id="list"></ul>
+ <div class="in"><div id="warn" hidden><p><b>Aquí no funciona el micrófono.</b> Para platicar con tu voz, ábrela en Chrome:</p><a class="btn main" href="https://arzola77.github.io/vision-nocturna/ingles.html" target="_blank" rel="noopener">Abrir en Chrome</a></div>
+  <h2>¿Cómo quieres practicar?</h2>
+  <div class="row rate" id="mode"><button data-m="1">Con ayuda</button><button data-m="0">Yo solo</button></div>
+  <p class="muted" id="modeP" style="margin:10px 0 30px"></p>
+  <h2>Toca una situación para empezar</h2><ul class="list" id="list"></ul>
   <p class="note">Versión de prueba. La luz indica si el celular entendió tus palabras; no califica tu acento. Al hablar, el navegador puede mandar tu voz a su propio servicio para pasarla a texto. Esta app no la guarda.</p></div>
 </main>
 
@@ -77,9 +82,10 @@ input{flex:1;font:17px Barlow,system-ui,sans-serif;color:inherit;background:var(
  </div></div>
  <div class="in">
   <p class="muted">Contéstale en inglés:</p><p class="task" id="task"></p>
+  <div id="guide" hidden><p class="words" id="gEn" lang="en"></p><p>Suena así: <b id="gP"></b></p></div>
   <button id="mic">Tocar para hablar</button>
   <p class="note" id="msg" role="status"></p>
-  <form id="f"><input id="txt" aria-label="Escribe tu respuesta en inglés" placeholder="O escríbelo aquí" autocomplete="off" autocapitalize="off" lang="en"><button>Revisar</button></form>
+  <details id="typ"><summary>Prefiero escribir</summary><form id="f"><input id="txt" aria-label="Escribe tu respuesta en inglés" placeholder="O escríbelo aquí" autocomplete="off" autocapitalize="off" lang="en"><button>Revisar</button></form></details>
   <div class="row"><button id="help">Ver la respuesta</button></div>
   <div id="res" hidden aria-live="polite"></div>
  </div>
@@ -147,7 +153,7 @@ const S=[
 ["Call me when you finish.","Llámame cuando termines.","Dile que está bien, que tú le llamas.",["Okay, I will call you","I will call you","Okay, I will call you when I finish"],"oukéy, áil col yu"]]}];
 
 const $=i=>document.getElementById(i),KEY='inglesPlanta1';
-let db={best:{},ok:0,days:[]};
+let db={best:{},ok:0,days:[],guide:true};
 try{db={...db,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()-o);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -174,38 +180,74 @@ const judge=(says,answers)=>{let r=null;for(const said of says)for(const t of an
 // ---- voz ----
 let voices=[];const syn=window.speechSynthesis;
 const lv=()=>{try{voices=syn.getVoices()}catch(e){}};if(syn){lv();syn.onvoiceschanged=lv}
-function speak(t,rate=.95){
- if(!syn||!window.SpeechSynthesisUtterance){$('msg').textContent='Este navegador no puede leer en voz alta. Ábrela en Chrome.';return}
- try{syn.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=rate;const v=voices.find(v=>/^en[-_]US/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));if(v)u.voice=v;syn.speak(u)}catch(e){}
-}
+// Habla y avisa cuando termina. El reloj es por si el celular no avisa.
+function say(t,lang='en-US',rate=.95){return new Promise(done=>{
+ if(!syn||!window.SpeechSynthesisUtterance)return done();
+ let ok=false;const fin=()=>{if(!ok){ok=true;clearTimeout(c);done()}},c=setTimeout(fin,2500+t.length*130/rate);
+ try{const u=new SpeechSynthesisUtterance(t),es=lang[1]==='s',re=es?[/^es[-_](MX|US|419)/i,/^es/i]:[/^en[-_]US/i,/^en/i];
+  u.lang=lang;u.rate=rate;const v=voices.find(v=>re[0].test(v.lang))||voices.find(v=>re[1].test(v.lang));if(v)u.voice=v;
+  u.onend=u.onerror=fin;window.__u=u;syn.speak(u)}catch(e){fin()}})}
+const es=t=>say(t,'es-MX',1),wait=ms=>new Promise(r=>setTimeout(r,ms));
+// Un botón de escuchar interrumpe la plática
+function speak(t,rate){halt();say(t,'en-US',rate)}
+let flow=0; // cambia cada vez que se interrumpe la plática
+function halt(){flow++;stopRec();if(syn)syn.cancel()}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
 const TYPE=' Mientras, puedes escribir tu respuesta.';
 function stopRec(){if(rec){const r=rec;rec=null;try{r.abort()}catch(e){}}micOff()}
-function micOff(){$('mic').classList.remove('live');$('mic').textContent='Tocar para hablar'}
-function listen(){
- if(rec){try{rec.stop()}catch(e){}return}
- if(!SR){$('msg').textContent='El micrófono no funciona en este navegador. Ábrela en Chrome.'+TYPE;$('txt').focus();return}
- if(syn)syn.cancel();
- const r=rec=new SR();r.lang='en-US';r.interimResults=true;r.maxAlternatives=3;let got=false,err=false;
- r.onresult=e=>{if(rec!==r)return;const x=e.results[e.results.length-1];$('msg').textContent='Escuché: '+x[0].transcript;if(x.isFinal&&!got){got=true;answer([...x].map(a=>a.transcript))}};
- r.onerror=e=>{if(rec!==r)return;err=true;$('msg').textContent=({'not-allowed':'El micrófono está bloqueado. Dale permiso en el navegador.'+TYPE,'service-not-allowed':'Aquí no se permite usar el micrófono. Ábrela en Chrome.'+TYPE,'no-speech':'No te escuché. Toca el botón y habla cerca del celular.','audio-capture':'No encontré un micrófono.'+TYPE,'network':'Falló la conexión a internet.'+TYPE})[e.error]||'No se pudo escuchar. Intenta otra vez.'};
- r.onend=()=>{if(rec!==r)return;rec=null;micOff();if(!got&&!err)$('msg').textContent='No te escuché bien. Intenta otra vez.'};
- try{r.start();$('mic').classList.add('live');$('mic').textContent='Te escucho, habla ahora';$('msg').textContent=''}catch(e){rec=null;micOff();$('msg').textContent='No se pudo abrir el micrófono.'+TYPE}
-}
+function micOff(){label('Tocar para hablar')}
+function label(t,c=''){$('mic').className=c;$('mic').textContent=t}
+const ERR={'not-allowed':'El micrófono está bloqueado. Dale permiso en Chrome y toca el botón.','service-not-allowed':'Aquí no se permite el micrófono. Ábrela en Chrome.','audio-capture':'No encontré un micrófono.','network':'Falló la conexión a internet. Revisa tu señal y toca el botón.'};
+// Abre el micrófono una vez. Devuelve {says}, {none} o {err}
+function hearOnce(){return new Promise(done=>{
+ if(!SR)return done({err:'El micrófono no funciona aquí. Ábrela en Chrome.'});
+ const r=rec=new SR();r.lang='en-US';r.interimResults=true;r.maxAlternatives=3;let out={none:true},last='';
+ r.onresult=e=>{const x=e.results[e.results.length-1];last=x[0].transcript;if(rec===r)$('msg').textContent='Escuché: '+last;if(x.isFinal)out={says:[...x].map(a=>a.transcript)}};
+ r.onerror=e=>{if(ERR[e.error])out={err:ERR[e.error]}};
+ r.onend=()=>{if(rec===r){rec=null;micOff()}if(out.none&&last)out={says:[last]};done(out)};
+ try{r.start();label('Te escucho, habla ahora','live')}catch(e){rec=null;micOff();done({err:'No se pudo abrir el micrófono. Toca el botón otra vez.'})}})}
+// Escucha, contesta con voz y sigue sola
+async function listen(){
+ halt();const me=flow,on=()=>me===flow;let quiet=0;
+ while(on()){
+  $('msg').textContent='';await wait(250);if(!on())return;
+  const h=await hearOnce();if(!on())return;
+  if(h.err){$('msg').textContent=h.err;$('typ').open=true;return}
+  if(h.none){
+   if(++quiet>2){$('msg').textContent='Hago una pausa. Toca el botón cuando quieras seguir.';return}
+   $('msg').textContent='No te escuché.';label('Espera tantito','talk');await es('No te escuché. Dilo otra vez.');continue}
+  quiet=0;const c=answer(h.says);label('Espera tantito','talk');
+  if(c==='g'){await es(GOOD[k%GOOD.length]);if(on()){await wait(300);if(on())next()}return}
+  if(++tries>=3){await es('No te preocupes, esa la repasamos al final. Vamos con la que sigue.');if(on())next();return}
+  await es(c==='y'?'Casi. Se dice así:':'Todavía no. Se dice así:');if(!on())return;
+  used=!db.guide;await say(model,'en-US',.75);if(!on())return;await es('Ahora tú.');
+ }}
+const GOOD=['¡Muy bien!','¡Eso es!','¡Perfecto, te entendí!'];let tries=0;
+// Dice la pregunta, explica qué contestar y abre el micrófono
+async function talk(){
+ halt();const me=flow,on=()=>me===flow,q=cur.t[k],steps=[()=>say(q[0],'en-US',.9)];
+ if(db.guide)steps.push(()=>es('Te dijo: '+q[1]),()=>es(q[2]+' Se dice así:'),()=>say(q[3][0],'en-US',.75),()=>es('Ahora tú.'));
+ else steps.push(()=>es(q[2]));
+ label('Te estoy hablando. Toca para contestar ya','talk');
+ for(const f of steps){await f();if(!on())return}
+ listen()}
 
 // ---- pantallas ----
 let cur=null,k=0,log=[],used=false;
 const show=id=>{for(const x of['home','play','end'])$(x).hidden=x!==id;scrollTo(0,0)};
 function home(){
- stopRec();if(syn)syn.cancel();cur=null;$('nDays').textContent=streak();$('nOk').textContent=db.ok;
+ halt();cur=null;mode();$('nDays').textContent=streak();$('nOk').textContent=db.ok;
  $('list').innerHTML=S.map(s=>`<li><button data-s="${s.id}"><span><h3>${s.n}</h3><span>${s.d}</span></span><span class="score">${s.id in db.best?db.best[s.id]+' de '+s.t.length:'Empezar'}</span></button></li>`).join('');show('home')}
+function mode(){for(const b of $('mode').children)b.setAttribute('aria-pressed',(b.dataset.m==='1')===db.guide);
+ $('modeP').textContent=db.guide?'Te dice la frase en inglés y tú la repites. Empieza por aquí.':'Te dice en español qué contestar y tú lo dices en inglés sin ver la respuesta.'}
 function start(id){cur=S.find(s=>s.id===id);if(!cur)return home();k=0;log=[];show('play');turn()}
 function turn(){
- stopRec();const q=cur.t[k];used=false;
+ halt();const q=cur.t[k];used=false;tries=0;
  $('step').textContent=(k+1)+' de '+cur.t.length;$('prog').style.width=k/cur.t.length*100+'%';
- $('who').textContent=cur.w;$('en').textContent=q[0];$('es').textContent=q[1];$('es').hidden=true;$('trad').textContent='Traducir';
- $('task').textContent=q[2];$('txt').value='';$('msg').textContent='';$('res').hidden=true;$('help').hidden=false;$('tower').dataset.on='';
- scrollTo(0,0);speak(q[0])}
+ $('who').textContent=cur.w;$('en').textContent=q[0];$('es').textContent=q[1];$('es').hidden=!db.guide;$('trad').textContent=db.guide?'Ocultar':'Traducir';
+ $('guide').hidden=!db.guide;$('gEn').textContent=q[3][0];$('gP').textContent=q[4];$('typ').open=false;
+ $('task').textContent=q[2];$('txt').value='';$('msg').textContent='';$('res').hidden=true;$('help').hidden=db.guide;$('tower').dataset.on='';
+ scrollTo(0,0);talk()}
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 function paint(html,on){$('tower').dataset.on=on;const R=$('res');R.innerHTML=html+`<div class="row"><button data-a="hear">Oír respuesta</button><button data-a="slow">Más lento</button><button data-a="next" class="main">${k+1<cur.t.length?'Siguiente':'Terminar'}</button></div>`;R.hidden=false;R.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 let model='';
@@ -215,18 +257,18 @@ function answer(says){
  if(r.c==='g'&&!used&&!(log[k]&&log[k].ok)){log[k]={ok:true};db.ok++;if(!db.days.includes(day()))db.days.push(day());db.days=db.days.slice(-400);save()}
  const c=r.c==='r'?compare(r.said,model):r;
  const w=c.b.map((x,i)=>`<span class="${c.hit[i]?'o':'n'}">${x==='i'?'I':i?x:cap(x)}</span>`).join(' ');
- paint(`<h3 class="${r.c}">${{g:'Muy bien, se entendió',y:'Casi, te faltó poco',r:'Todavía no, inténtalo otra vez'}[r.c]}</h3><p class="words" lang="en">${w}</p><p>${r.c==='g'?'':'Las palabras rojas son las que faltaron o no se entendieron. '}Suena así: <b>${q[4]}</b></p>`,r.c)}
+ paint(`<h3 class="${r.c}">${{g:'Muy bien, se entendió',y:'Casi, te faltó poco',r:'Todavía no, inténtalo otra vez'}[r.c]}</h3><p class="words" lang="en">${w}</p><p>${r.c==='g'?'':'Las palabras rojas son las que faltaron o no se entendieron. '}Suena así: <b>${q[4]}</b></p>`,r.c);return r.c}
 function help(){const q=cur.t[k];used=true;model=q[3][0];$('help').hidden=true;paint(`<h3>Se dice así</h3><p class="words" lang="en">${model}</p><p>Suena así: <b>${q[4]}</b>. Escúchala y dila tú.</p>`,'y');speak(model,.85)}
 function next(){k++;if(k<cur.t.length)turn();else finish()}
 function finish(){
- stopRec();if(syn)syn.cancel();const n=cur.t.length,ok=cur.t.filter((_,i)=>log[i]&&log[i].ok).length;
+ halt();const n=cur.t.length,ok=cur.t.filter((_,i)=>log[i]&&log[i].ok).length;
  db.best[cur.id]=Math.max(db.best[cur.id]||0,ok);save();
- $('eT').textContent=ok+' de '+n+' frases';$('eP').textContent=ok===n?'Todas sin ayuda. Ya puedes usarlas en la planta.':'Repite las que faltaron y sube tu marca.';
+ $('eT').textContent=ok+' de '+n+' frases';$('eP').textContent=ok===n?db.guide?'¡Muy bien! Ahora intenta en modo Yo solo.':'Todas sin ayuda. Ya puedes usarlas en la planta.':'Repite las que faltaron y sube tu marca.';
  $('tEnd').dataset.on=ok===n?'g':ok>=n/2?'y':'r';
  const m=cur.t.filter((_,i)=>!(log[i]&&log[i].ok));
  $('miss').innerHTML=m.length?`<h2>Para repasar</h2><ul>${m.map(q=>`<li><b lang="en">${q[3][0]}</b>${q[4]}<div class="row"><button data-say="${q[3][0]}">Escuchar</button></div></li>`).join('')}</ul>`:'<h2>No te faltó ninguna</h2>';
  for(const b of document.querySelectorAll('.rate button'))b.setAttribute('aria-pressed','false');
- wa();show('end')}
+ wa();show('end');es('Terminaste. Dijiste bien '+ok+' de '+n+' frases.')}
 function wa(){const p=i=>document.querySelector('#'+i+' [aria-pressed=true]')?.textContent||'sin contestar';
  $('wa').href='https://wa.me/?text='+encodeURIComponent(`Probé la app Inglés de planta.\nSituación: ${cur.n}\nResultado: ${$('eT').textContent}\n¿Me sirvió?: ${p('q1')}\n¿Pagaría $99 al mes?: ${p('q2')}`)}
 
@@ -239,11 +281,14 @@ $('quit').onclick=$('toHome').onclick=()=>go('');
 $('again').onclick=()=>start(cur.id);
 $('hear').onclick=()=>speak(cur.t[k][0]);$('slow').onclick=()=>speak(cur.t[k][0],.6);
 $('trad').onclick=()=>{const h=$('es').hidden=!$('es').hidden;$('trad').textContent=h?'Traducir':'Ocultar'};
-$('mic').onclick=listen;$('help').onclick=help;
-$('f').onsubmit=e=>{e.preventDefault();const v=$('txt').value.trim();if(!norm(v).length)return;stopRec();$('msg').textContent='';$('txt').blur();answer([v])};
+$('mic').onclick=listen;$('help').onclick=()=>{halt();help()};$('txt').onfocus=halt;
+$('f').onsubmit=e=>{e.preventDefault();const v=$('txt').value.trim();if(!norm(v).length)return;halt();$('msg').textContent='';$('txt').blur();answer([v])};
 $('res').onclick=e=>{const a=e.target.dataset.a;if(a==='next')next();else if(a)speak(model,a==='slow'?.55:.95)};
 $('miss').onclick=e=>{if(e.target.dataset.say)speak(e.target.dataset.say,.85)};
 for(const id of['q1','q2'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of $(id).children)x.setAttribute('aria-pressed',x===b);wa()};
+$('mode').onclick=e=>{const m=e.target.dataset.m;if(m){db.guide=m==='1';save();mode()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('play').hidden){halt();$('msg').textContent='En pausa. Toca el botón para seguir.'}});
+$('warn').hidden=!!SR&&self===top;
 route();
 }
 </script>
