@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inglés de planta</title>
+<meta name="claude:search" content="App para practicar inglés de fábrica desde el celular. Eliges una situación de trabajo, escuchas la frase en inglés, contestas hablando o escribiendo y una torreta de luces te dice si se entendió. Pantallas naranjas y blancas. Tutor de inglés, conversación, maquiladora, parecida a YayTalk.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191512);--ink:light-dark(#1d1713,#f7f0ea);--soft:light-dark(#6a5d54,#b9aba0);--line:light-dark(#e6dcd4,#3b322c);--fill:light-dark(#f6efe9,#28211d);--org:#ff7a1f;--on:#1d1713;--ok:light-dark(#137a3d,#5fd58d);--mid:light-dark(#8a5a00,#ffc845);--bad:light-dark(#b3261e,#ff8f85)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:46px}h2{font-size:32px}h3{font-size:23px}p{margin:0}
+.in{max-width:680px;margin:auto;padding:22px max(18px,4vw)}
+button,.btn{font:600 17px/1.2 Barlow,system-ui,sans-serif;color:inherit;background:var(--fill);border:0;border-radius:10px;min-height:48px;padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.top{background:var(--org);color:var(--on)}
+.top button{background:#fff;color:var(--on)}
+.hero{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}
+.hero p{margin-top:10px;font-size:18px;max-width:26ch}
+.nums{display:flex;gap:26px;margin-top:18px}.nums b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif}
+/* torreta */
+.tower{width:74px;display:flex;flex-direction:column;align-items:center}
+.tower i{display:block}
+.cap{width:62px;height:12px;background:#3a322d;border-radius:12px 12px 0 0}
+.lamp{width:62px;height:46px;border-bottom:4px solid #3a322d;background:linear-gradient(90deg,#0004,#0000 30%,#fff3 45%,#0000 62%,#0005),var(--c)}
+.r{--c:#7c2a22}.y{--c:#83661b}.g{--c:#1f5c38}
+.tower[data-on~=r] .r{--c:#ff3b2b}.tower[data-on~=y] .y{--c:#ffd21f}.tower[data-on~=g] .g{--c:#25d366}
+.pole{width:16px;height:44px;background:linear-gradient(90deg,#8b8480,#f1eeec 45%,#7b746f)}
+.foot{width:74px;height:14px;background:#3a322d;border-radius:4px 4px 0 0}
+.sm{width:44px}.sm .cap,.sm .lamp{width:38px}.sm .lamp{height:27px;border-width:3px}.sm .cap{height:8px}.sm .pole{height:16px;width:11px}.sm .foot{width:44px;height:8px}
+.list{list-style:none;padding:0;margin:12px 0 0}
+.list button{width:100%;background:none;border-radius:0;border-top:1px solid var(--line);padding:15px 0;display:grid;grid-template-columns:1fr auto;text-align:left;justify-content:stretch;gap:14px}
+.list span span{display:block;font-weight:400;color:var(--soft);font-size:16px;margin-top:3px}
+.score{font:700 24px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.bar{display:flex;align-items:center;gap:14px}.bar button{padding:8px 14px}
+.track{flex:1;height:10px;background:#0002;border-radius:9px;overflow:hidden}.track i{display:block;height:100%;background:var(--on);transition:width .3s}
+.say{display:grid;grid-template-columns:1fr auto;gap:18px;margin-top:20px;align-items:end}
+.who{font-weight:600}.en{font:600 31px/1.12 "Barlow Condensed",sans-serif;margin:4px 0 0}
+.es{margin-top:8px}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.task{font-size:21px;font-weight:600;line-height:1.3;margin-top:4px}.muted{color:var(--soft);font-size:16px}
+#mic{width:100%;min-height:72px;font-size:21px;background:var(--org);color:var(--on);margin-top:18px}
+#mic.live{background:#b3261e;color:#fff}
+.main{background:var(--ink);color:var(--bg)}
+form{display:flex;gap:10px;margin-top:14px}
+input{flex:1;font:17px Barlow,system-ui,sans-serif;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:48px}
+#res{margin-top:20px;padding:18px;background:var(--fill);border-radius:12px}
+#res h3.g{color:var(--ok)}#res h3.y{color:var(--mid)}#res h3.r{color:var(--bad)}
+.words{font-size:22px;font-weight:600;line-height:1.4;margin:8px 0}.words .n{color:var(--bad);text-decoration:underline;text-underline-offset:4px}.words .o{color:var(--ok)}
+.note{margin-top:14px;font-size:15px;color:var(--soft)}
+.miss li{padding:12px 0;border-top:1px solid var(--line)}.miss ul{list-style:none;padding:0;margin:10px 0}.miss b{display:block;font-size:19px}
+.rate button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="home">
+ <div class="top"><div class="in hero">
+  <div><h1>Inglés de planta</h1><p>Practica lo que sí vas a decir en la fábrica.</p>
+   <div class="nums"><div><b id="nDays">0</b>días seguidos</div><div><b id="nOk">0</b>frases dichas</div></div></div>
+  <div class="tower" id="tHome" data-on="g" aria-hidden="true"><i class="cap"></i><i class="lamp r"></i><i class="lamp y"></i><i class="lamp g"></i><i class="pole"></i><i class="foot"></i></div>
+ </div></div>
+ <div class="in"><h2>Elige una situación</h2><ul class="list" id="list"></ul>
+  <p class="note">Versión de prueba. La luz indica si el celular entendió tus palabras; no califica tu acento. Al hablar, el navegador puede mandar tu voz a su propio servicio para pasarla a texto. Esta app no la guarda.</p></div>
+</main>
+
+<main id="play" hidden>
+ <div class="top"><div class="in">
+  <div class="bar"><button id="quit">Salir</button><div class="track"><i id="prog"></i></div><span id="step"></span></div>
+  <div class="say"><div><p class="who" id="who"></p><p class="en" id="en" lang="en"></p><p class="es" id="es" hidden></p>
+   <div class="row"><button id="hear">Escuchar</button><button id="slow">Más lento</button><button id="trad">Traducir</button></div></div>
+   <div class="tower sm" id="tower" aria-hidden="true"><i class="cap"></i><i class="lamp r"></i><i class="lamp y"></i><i class="lamp g"></i><i class="pole"></i><i class="foot"></i></div></div>
+ </div></div>
+ <div class="in">
+  <p class="muted">Contéstale en inglés:</p><p class="task" id="task"></p>
+  <button id="mic">Tocar para hablar</button>
+  <p class="note" id="msg" role="status"></p>
+  <form id="f"><input id="txt" aria-label="Escribe tu respuesta en inglés" placeholder="O escríbelo aquí" autocomplete="off" autocapitalize="off" lang="en"><button>Revisar</button></form>
+  <div class="row"><button id="help">Ver la respuesta</button></div>
+  <div id="res" hidden aria-live="polite"></div>
+ </div>
+</main>
+
+<main id="end" hidden>
+ <div class="top"><div class="in hero"><div><h1 id="eT"></h1><p id="eP"></p></div>
+  <div class="tower" id="tEnd" aria-hidden="true"><i class="cap"></i><i class="lamp r"></i><i class="lamp y"></i><i class="lamp g"></i><i class="pole"></i><i class="foot"></i></div></div></div>
+ <div class="in"><div class="miss" id="miss"></div>
+  <div class="row"><button class="main" id="again">Repetir</button><button id="toHome">Otra situación</button></div>
+  <h2 style="margin-top:34px">¿Te sirvió?</h2><p class="muted">Tu opinión decide qué se mejora primero.</p>
+  <div class="row rate" id="q1"><button aria-pressed="false">Sí, mucho</button><button aria-pressed="false">Más o menos</button><button aria-pressed="false">No</button></div>
+  <p style="margin-top:18px;font-weight:600">¿Pagarías $99 al mes por la versión completa?</p>
+  <div class="row rate" id="q2"><button aria-pressed="false">Sí</button><button aria-pressed="false">Tal vez</button><button aria-pressed="false">No</button></div>
+  <div class="row"><a class="btn main" id="wa" target="_blank" rel="noopener">Mandar mi opinión por WhatsApp</a></div>
+  <p class="note">Se abre WhatsApp con el mensaje ya escrito y tú eliges a quién mandarlo.</p>
+ </div>
+</main>
+
+<script>
+{
+// Cada turno: [frase en inglés, traducción, qué debes contestar, respuestas válidas, cómo suena]
+const S=[
+{id:'falla',n:'La máquina se paró',d:'Explícale la falla a un ingeniero',w:'Ingeniero',t:[
+["What happened to the machine?","¿Qué le pasó a la máquina?","Dile que la máquina se paró.",["The machine stopped","The machine stopped working","It stopped"],"de mashín stopt"],
+["When did it stop?","¿Cuándo se paró?","Dile que hace diez minutos.",["Ten minutes ago","It stopped ten minutes ago"],"ten mínits agóu"],
+["Is there an alarm on the screen?","¿Hay una alarma en la pantalla?","Dile que sí, que hay una alarma de sensor.",["Yes, there is a sensor alarm","There is a sensor alarm","Yes, a sensor alarm"],"yes, der is a sénsor alárm"],
+["Did you check the sensor?","¿Revisaste el sensor?","Dile que sí, y que el sensor está sucio.",["Yes, the sensor is dirty","The sensor is dirty","Yes, it is dirty"],"yes, de sénsor is dérti"],
+["Can you fix it?","¿Lo puedes arreglar?","Dile que sí, pero que necesitas cinco minutos.",["Yes, but I need five minutes","Yes, I need five minutes","I need five minutes"],"yes, bot ái nid fáiv mínits"],
+["Great. Is it running now?","Muy bien. ¿Ya está trabajando?","Dile que sí, que la máquina ya está trabajando.",["Yes, the machine is running now","The machine is running now","Yes, it is running now","Yes, it is running"],"yes, de mashín is ráning náu"]]},
+{id:'entrevista',n:'Entrevista de trabajo',d:'Para subir de puesto',w:'Entrevistadora',t:[
+["Tell me about your experience.","Platícame de tu experiencia.","Dile que tienes cinco años de experiencia en manufactura.",["I have five years of experience in manufacturing","I have five years of manufacturing experience"],"ái jav fáiv yirs of expírians in maniufákchuring"],
+["What do you do now?","¿Qué haces actualmente?","Dile que eres operador de máquina.",["I am a machine operator","I work as a machine operator"],"áim a mashín óperéitor"],
+["Why do you want this job?","¿Por qué quieres este trabajo?","Dile que quieres aprender y crecer.",["I want to learn and grow","Because I want to learn and grow"],"ái uánt tu lern and gróu"],
+["What are your strengths?","¿Cuáles son tus fortalezas?","Dile que eres responsable y aprendes rápido.",["I am responsible and I learn fast","I am responsible and I learn quickly","I am responsible and a fast learner"],"áim rispónsibol and ái lern fast"],
+["Can you work the night shift?","¿Puedes trabajar el turno de noche?","Dile que sí, que puedes trabajar cualquier turno.",["Yes, I can work any shift","I can work any shift"],"yes, ái can uérk éni shift"],
+["Do you have any questions?","¿Tienes alguna pregunta?","Pregúntale cuándo puedes empezar.",["Yes, when can I start","When can I start"],"uén can ái start"]]},
+{id:'seguridad',n:'Seguridad primero',d:'Avisa de un riesgo o un accidente',w:'Supervisor',t:[
+["Is everything okay?","¿Todo bien?","Dile que no, que hay aceite en el piso.",["No, there is oil on the floor","There is oil on the floor"],"nóu, der is óil on de flor"],
+["Is anybody hurt?","¿Hay alguien lastimado?","Dile que no, que nadie está lastimado.",["No, nobody is hurt","Nobody is hurt","No one is hurt","No, no one is hurt"],"nóu, nóubodi is jert"],
+["Where is it?","¿En dónde está?","Dile que está cerca de la línea tres.",["It is near line three","Near line three","It is close to line three"],"its nir láin zri"],
+["Are you wearing your safety glasses?","¿Traes puestos tus lentes de seguridad?","Dile que sí, y que también traes guantes.",["Yes, and I am wearing gloves too","Yes, and I am also wearing gloves","Yes, and gloves too"],"yes, and áim uéring glovs tu"],
+["Did you lock out the machine?","¿Bloqueaste la máquina?","Dile que sí, que la máquina está bloqueada.",["Yes, the machine is locked out","The machine is locked out","Yes, it is locked out"],"yes, de mashín is lokt áut"],
+["What do you need?","¿Qué necesitas?","Dile que necesitas ayuda para limpiarlo.",["I need help to clean it","I need help cleaning it","I need help to clean it up"],"ái nid jelp tu clin it"]]},
+{id:'calidad',n:'Problema de calidad',d:'Reporta piezas malas',w:'Ingeniera de calidad',t:[
+["What is the problem?","¿Cuál es el problema?","Dile que las piezas están dañadas.",["The parts are damaged","These parts are damaged"],"de parts ar dámicht"],
+["How many bad parts do you have?","¿Cuántas piezas malas tienes?","Dile que tienes veinte piezas malas.",["I have twenty bad parts","Twenty bad parts","We have twenty bad parts"],"ái jav tuénti bad parts"],
+["Did you stop the line?","¿Paraste la línea?","Dile que sí, que paraste la línea.",["Yes, I stopped the line","I stopped the line","Yes, we stopped the line"],"yes, ái stopt de láin"],
+["Where are the bad parts?","¿Dónde están las piezas malas?","Dile que están en la caja roja.",["They are in the red box","In the red box","They are in the red bin"],"dey ar in de red box"],
+["Did you measure them?","¿Las mediste?","Dile que sí, y que son demasiado largas.",["Yes, they are too long","They are too long","Yes, and they are too long"],"yes, dey ar tu long"],
+["Can we start again?","¿Podemos arrancar otra vez?","Dile que todavía no, que primero hay que revisar la máquina.",["Not yet, we need to check the machine first","Not yet, we have to check the machine first","No, we need to check the machine first"],"not yet, uí nid tu chek de mashín ferst"]]},
+{id:'turno',n:'Cambio de turno',d:'Entrega la línea a tu compañero',w:'Compañero',t:[
+["Hey, how was your shift?","¿Qué tal, cómo estuvo tu turno?","Dile que estuvo bien, pero con mucho trabajo.",["It was good, but busy","Good, but busy","It was good but very busy"],"it uós gud, bot bísi"],
+["Did we meet the goal?","¿Llegamos a la meta?","Dile que sí, que hicimos quinientas piezas.",["Yes, we made five hundred parts","We made five hundred parts","Yes, we made five hundred pieces"],"yes, uí méid fáiv jóndred parts"],
+["Any problems with the machine?","¿Algún problema con la máquina?","Dile que la banda está haciendo ruido.",["The belt is making noise","Yes, the belt is making noise","The belt is making a noise"],"de belt is méiking nóis"],
+["Did you tell maintenance?","¿Le avisaste a mantenimiento?","Dile que sí, que ya vienen en camino.",["Yes, they are on their way","They are on their way","Yes, they are coming"],"yes, dey ar on der uéy"],
+["Do we have enough material?","¿Tenemos suficiente material?","Dile que no, que necesitamos más cajas.",["No, we need more boxes","We need more boxes"],"nóu, uí nid mor bóxes"],
+["Thanks. See you tomorrow!","Gracias. ¡Nos vemos mañana!","Despídete y deséale buen turno.",["See you tomorrow, have a good shift","Have a good shift","See you tomorrow","Have a good shift, see you tomorrow"],"si yu tumórrou, jav a gud shift"]]},
+{id:'instrucciones',n:'No le entendí al jefe',d:'Pide que te repitan o te expliquen',w:'Gerente',t:[
+["Please swap the fixture before the next run.","Por favor cambia el dispositivo antes de la siguiente corrida.","Dile que lo sientes, que no entendiste.",["Sorry, I did not understand","I am sorry, I did not understand","Sorry, I do not understand"],"sórri, ái dídent onderstánd"],
+["No problem. Change this part before you start.","No hay problema. Cambia esta pieza antes de arrancar.","Pídele que hable más despacio, por favor.",["Can you speak slower, please","Can you speak more slowly, please","Please speak slower","Could you speak slower, please"],"can yu spik slóuer, plis"],
+["Sure. Change... this... part.","Claro. Cambia... esta... pieza.","Pregúntale si se refiere a esta.",["Do you mean this one","You mean this one"],"du yu min dis uán"],
+["Yes, that one.","Sí, esa.","Pídele que te enseñe cómo.",["Can you show me how","Can you show me how, please","Please show me how","Could you show me how"],"can yu shóu mi jáu"],
+["Of course. Like this.","Claro. Así.","Dile que ahora sí entiendes, y dale las gracias.",["Now I understand, thank you","I understand now, thank you","Now I understand, thanks","I understand, thank you"],"náu ái onderstánd, zénk yu"],
+["Call me when you finish.","Llámame cuando termines.","Dile que está bien, que tú le llamas.",["Okay, I will call you","I will call you","Okay, I will call you when I finish"],"oukéy, áil col yu"]]}];
+
+const $=i=>document.getElementById(i),KEY='inglesPlanta1';
+let db={best:{},ok:0,days:[]};
+try{db={...db,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()-o);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const streak=()=>{let n=0,o=db.days.includes(day())?0:1;while(db.days.includes(day(o))){n++;o++}return n};
+
+// ---- comparar lo dicho con la respuesta ----
+const U='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '),T=',,twenty,thirty,forty,fifty,sixty,seventy,eighty,ninety'.split(',');
+const num=n=>n<20?U[n]:n<100?T[n/10|0]+(n%10?' '+U[n%10]:''):n<1000?U[n/100|0]+' hundred'+(n%100?' '+num(n%100):''):String(n);
+const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/\bcan't\b/g,'can not').replace(/\bcannot\b/g,'can not').replace(/\bwon't\b/g,'will not').replace(/n't\b/g,' not').replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'ll\b/g,' will').replace(/'ve\b/g,' have').replace(/\b(it|that|there|what|where|he|she|nobody|machine|sensor|belt)'s\b/g,'$1 is').replace(/\bok\b/g,'okay').replace(/\d+/g,m=>num(+m)).replace(/[^a-z ]/g,' ').split(/\s+/).filter(Boolean);
+const neg=w=>w.some(x=>['no','not','nobody','never'].includes(x));
+function compare(said,target){
+ const a=norm(said),b=norm(target),m=[...Array(a.length+1)].map(()=>Array(b.length+1).fill(0));
+ for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)m[i][j]=a[i]===b[j]?1+m[i+1][j+1]:Math.max(m[i+1][j],m[i][j+1]);
+ const hit=b.map(()=>false);let i=0,j=0;
+ while(i<a.length&&j<b.length){if(a[i]===b[j]){hit[j]=true;i++;j++}else if(m[i+1][j]>=m[i][j+1])i++;else j++}
+ let s=a.length+b.length?2*m[0][0]/(a.length+b.length):0;
+ if(neg(a)!==neg(b))s=Math.min(s,.7); // un "no" de más o de menos cambia todo
+ return{s,b,hit,target};
+}
+// Palabras que se pueden perder sin cambiar el mensaje
+const FREE=['the','a','an','yes','please','and'];
+const judge=(says,answers)=>{let r=null;for(const said of says)for(const t of answers){const c=compare(said,t);if(!r||c.s>r.s)r={...c,said}}r.c=r.s>=.8&&r.b.every((x,i)=>r.hit[i]||FREE.includes(x))?'g':r.s>=.5?'y':'r';return r};
+
+// ---- voz ----
+let voices=[];const syn=window.speechSynthesis;
+const lv=()=>{try{voices=syn.getVoices()}catch(e){}};if(syn){lv();syn.onvoiceschanged=lv}
+function speak(t,rate=.95){
+ if(!syn||!window.SpeechSynthesisUtterance){$('msg').textContent='Este navegador no puede leer en voz alta. Ábrela en Chrome.';return}
+ try{syn.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=rate;const v=voices.find(v=>/^en[-_]US/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));if(v)u.voice=v;syn.speak(u)}catch(e){}
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+const TYPE=' Mientras, puedes escribir tu respuesta.';
+function stopRec(){if(rec){const r=rec;rec=null;try{r.abort()}catch(e){}}micOff()}
+function micOff(){$('mic').classList.remove('live');$('mic').textContent='Tocar para hablar'}
+function listen(){
+ if(rec){try{rec.stop()}catch(e){}return}
+ if(!SR){$('msg').textContent='El micrófono no funciona en este navegador. Ábrela en Chrome.'+TYPE;$('txt').focus();return}
+ if(syn)syn.cancel();
+ const r=rec=new SR();r.lang='en-US';r.interimResults=true;r.maxAlternatives=3;let got=false,err=false;
+ r.onresult=e=>{if(rec!==r)return;const x=e.results[e.results.length-1];$('msg').textContent='Escuché: '+x[0].transcript;if(x.isFinal&&!got){got=true;answer([...x].map(a=>a.transcript))}};
+ r.onerror=e=>{if(rec!==r)return;err=true;$('msg').textContent=({'not-allowed':'El micrófono está bloqueado. Dale permiso en el navegador.'+TYPE,'service-not-allowed':'Aquí no se permite usar el micrófono. Ábrela en Chrome.'+TYPE,'no-speech':'No te escuché. Toca el botón y habla cerca del celular.','audio-capture':'No encontré un micrófono.'+TYPE,'network':'Falló la conexión a internet.'+TYPE})[e.error]||'No se pudo escuchar. Intenta otra vez.'};
+ r.onend=()=>{if(rec!==r)return;rec=null;micOff();if(!got&&!err)$('msg').textContent='No te escuché bien. Intenta otra vez.'};
+ try{r.start();$('mic').classList.add('live');$('mic').textContent='Te escucho, habla ahora';$('msg').textContent=''}catch(e){rec=null;micOff();$('msg').textContent='No se pudo abrir el micrófono.'+TYPE}
+}
+
+// ---- pantallas ----
+let cur=null,k=0,log=[],used=false;
+const show=id=>{for(const x of['home','play','end'])$(x).hidden=x!==id;scrollTo(0,0)};
+function home(){
+ stopRec();if(syn)syn.cancel();cur=null;$('nDays').textContent=streak();$('nOk').textContent=db.ok;
+ $('list').innerHTML=S.map(s=>`<li><button data-s="${s.id}"><span><h3>${s.n}</h3><span>${s.d}</span></span><span class="score">${s.id in db.best?db.best[s.id]+' de '+s.t.length:'Empezar'}</span></button></li>`).join('');show('home')}
+function start(id){cur=S.find(s=>s.id===id);if(!cur)return home();k=0;log=[];show('play');turn()}
+function turn(){
+ stopRec();const q=cur.t[k];used=false;
+ $('step').textContent=(k+1)+' de '+cur.t.length;$('prog').style.width=k/cur.t.length*100+'%';
+ $('who').textContent=cur.w;$('en').textContent=q[0];$('es').textContent=q[1];$('es').hidden=true;$('trad').textContent='Traducir';
+ $('task').textContent=q[2];$('txt').value='';$('msg').textContent='';$('res').hidden=true;$('help').hidden=false;$('tower').dataset.on='';
+ scrollTo(0,0);speak(q[0])}
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+function paint(html,on){$('tower').dataset.on=on;const R=$('res');R.innerHTML=html+`<div class="row"><button data-a="hear">Oír respuesta</button><button data-a="slow">Más lento</button><button data-a="next" class="main">${k+1<cur.t.length?'Siguiente':'Terminar'}</button></div>`;R.hidden=false;R.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+let model='';
+function answer(says){
+ const q=cur.t[k],r=judge(says,q[3]);model=r.c==='r'?q[3][0]:r.target;
+ // Solo cuenta como lograda si la dijo sin ver la respuesta
+ if(r.c==='g'&&!used&&!(log[k]&&log[k].ok)){log[k]={ok:true};db.ok++;if(!db.days.includes(day()))db.days.push(day());db.days=db.days.slice(-400);save()}
+ const c=r.c==='r'?compare(r.said,model):r;
+ const w=c.b.map((x,i)=>`<span class="${c.hit[i]?'o':'n'}">${x==='i'?'I':i?x:cap(x)}</span>`).join(' ');
+ paint(`<h3 class="${r.c}">${{g:'Muy bien, se entendió',y:'Casi, te faltó poco',r:'Todavía no, inténtalo otra vez'}[r.c]}</h3><p class="words" lang="en">${w}</p><p>${r.c==='g'?'':'Las palabras rojas son las que faltaron o no se entendieron. '}Suena así: <b>${q[4]}</b></p>`,r.c)}
+function help(){const q=cur.t[k];used=true;model=q[3][0];$('help').hidden=true;paint(`<h3>Se dice así</h3><p class="words" lang="en">${model}</p><p>Suena así: <b>${q[4]}</b>. Escúchala y dila tú.</p>`,'y');speak(model,.85)}
+function next(){k++;if(k<cur.t.length)turn();else finish()}
+function finish(){
+ stopRec();if(syn)syn.cancel();const n=cur.t.length,ok=cur.t.filter((_,i)=>log[i]&&log[i].ok).length;
+ db.best[cur.id]=Math.max(db.best[cur.id]||0,ok);save();
+ $('eT').textContent=ok+' de '+n+' frases';$('eP').textContent=ok===n?'Todas sin ayuda. Ya puedes usarlas en la planta.':'Repite las que faltaron y sube tu marca.';
+ $('tEnd').dataset.on=ok===n?'g':ok>=n/2?'y':'r';
+ const m=cur.t.filter((_,i)=>!(log[i]&&log[i].ok));
+ $('miss').innerHTML=m.length?`<h2>Para repasar</h2><ul>${m.map(q=>`<li><b lang="en">${q[3][0]}</b>${q[4]}<div class="row"><button data-say="${q[3][0]}">Escuchar</button></div></li>`).join('')}</ul>`:'<h2>No te faltó ninguna</h2>';
+ for(const b of document.querySelectorAll('.rate button'))b.setAttribute('aria-pressed','false');
+ wa();show('end')}
+function wa(){const p=i=>document.querySelector('#'+i+' [aria-pressed=true]')?.textContent||'sin contestar';
+ $('wa').href='https://wa.me/?text='+encodeURIComponent(`Probé la app Inglés de planta.\nSituación: ${cur.n}\nResultado: ${$('eT').textContent}\n¿Me sirvió?: ${p('q1')}\n¿Pagaría $99 al mes?: ${p('q2')}`)}
+
+// ---- botones ----
+const route=()=>{const h=location.hash.slice(1);if(h){if(!cur||cur.id!==h)start(h)}else home()};
+const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
+addEventListener('hashchange',route);
+$('list').onclick=e=>{const b=e.target.closest('[data-s]');if(b)go(b.dataset.s)};
+$('quit').onclick=$('toHome').onclick=()=>go('');
+$('again').onclick=()=>start(cur.id);
+$('hear').onclick=()=>speak(cur.t[k][0]);$('slow').onclick=()=>speak(cur.t[k][0],.6);
+$('trad').onclick=()=>{const h=$('es').hidden=!$('es').hidden;$('trad').textContent=h?'Traducir':'Ocultar'};
+$('mic').onclick=listen;$('help').onclick=help;
+$('f').onsubmit=e=>{e.preventDefault();const v=$('txt').value.trim();if(!norm(v).length)return;stopRec();$('msg').textContent='';$('txt').blur();answer([v])};
+$('res').onclick=e=>{const a=e.target.dataset.a;if(a==='next')next();else if(a)speak(model,a==='slow'?.55:.95)};
+$('miss').onclick=e=>{if(e.target.dataset.say)speak(e.target.dataset.say,.85)};
+for(const id of['q1','q2'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of $(id).children)x.setAttribute('aria-pressed',x===b);wa()};
+route();
+}
+</script>
+</body>
+</html>
