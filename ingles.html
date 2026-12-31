@@ -52,6 +52,7 @@ input{flex:1;font:17px Barlow,system-ui,sans-serif;color:inherit;background:var(
 #res h3.g{color:var(--ok)}#res h3.y{color:var(--mid)}#res h3.r{color:var(--bad)}
 .words{font-size:22px;font-weight:600;line-height:1.4;margin:8px 0}.words .n{color:var(--bad);text-decoration:underline;text-underline-offset:4px}.words .o{color:var(--ok)}
 .pic{font:700 130px/1 "Barlow Condensed",sans-serif;background:#fff;color:#1d1713;border-radius:16px;min-height:190px;margin-top:18px;display:grid;place-items:center;text-align:center;padding:16px}.pic.t{font-size:60px}
+.two{display:grid;grid-template-columns:1fr 1fr;margin-top:28px}.two.one{grid-template-columns:1fr}.two>*{min-height:64px}
 .kinds{display:grid;gap:10px;margin:14px 0}.kinds button{display:block;text-align:left;font-weight:400;padding:14px 16px}.kinds b{display:block;font-size:20px}
 #np{display:block}#np input{width:100%}.tabs{display:grid;grid-template-columns:repeat(3,1fr);margin:30px 0 18px;border-bottom:3px solid var(--ink)}.tabs button{background:none;border-radius:8px 8px 0 0;padding:10px 4px}.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #lists h2{margin-top:30px}.note a{color:inherit}
@@ -108,13 +109,14 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}#mic.talk{background:var(-
  <div class="top"><div class="in hero"><div><h1 id="eT"></h1><p id="eP"></p></div>
   <div class="tower" id="tEnd" aria-hidden="true"><i class="cap"></i><i class="lamp r"></i><i class="lamp y"></i><i class="lamp g"></i><i class="pole"></i><i class="foot"></i></div></div></div>
  <div class="in"><div class="miss" id="miss"></div>
-  <div class="row"><button class="main" id="again">Repetir</button><button id="toHome">Otra situación</button></div>
-  <div id="opina"><h2 style="margin-top:34px">¿Te sirvió?</h2><p class="muted">Tu opinión decide qué se mejora primero.</p>
+  <div class="row"><button id="again">Repetir</button><button id="toHome">Ver todos los temas</button></div>
+  <div id="opina"><h2 style="margin-top:34px">¿Te sirvió?</h2><p class="muted">Contesta solo si quieres. Puedes seguir practicando y opinar después.</p>
   <div class="row rate" id="q1"><button aria-pressed="false">Sí, mucho</button><button aria-pressed="false">Más o menos</button><button aria-pressed="false">No</button></div>
   <p style="margin-top:18px;font-weight:600">¿Pagarías $99 al mes por la versión completa?</p>
   <div class="row rate" id="q2"><button aria-pressed="false">Sí</button><button aria-pressed="false">Tal vez</button><button aria-pressed="false">No</button></div>
-  <div class="row"><a class="btn main" id="wa" target="_blank" rel="noopener">Mandar mi opinión por WhatsApp</a></div>
-  <p class="note">Se abre WhatsApp con el mensaje ya escrito y tú eliges a quién mandarlo.</p></div>
+  </div>
+  <div class="row two"><button class="main" id="more">Seguir aprendiendo</button><a class="btn" id="wa" target="_blank" rel="noopener">Mandar mi opinión por WhatsApp</a></div>
+  <p class="note" id="moreP"></p>
  </div>
 </main>
 
@@ -386,10 +388,14 @@ function answer(says){
  paint(`<h3 class="${r.c}">${{g:'Muy bien, se entendió',y:'Casi, te faltó poco',r:'Todavía no, inténtalo otra vez'}[r.c]}</h3><p class="words" lang="en">${w}</p><p>${r.c==='g'?'':'Las palabras rojas son las que faltaron o no se entendieron. '}Suena así: <b>${q[4]}</b></p>`,r.c);return r.c}
 function help(){const q=cur.t[k];used=true;model=q[3][0];$('help').hidden=true;paint(`<h3>Se dice así</h3><p class="words" lang="en">${model}</p><p>Suena así: <b>${q[4]}</b>. Escúchala y dila tú.</p>`,'y');speak(model,.85)}
 function next(){k++;if(k<cur.t.length)turn();else finish()}
+// El tema que sigue en la misma sección: primero los que falten por completar
+let following=null;
+function nextUp(){lists();const l=[...new Set([...$('lists').querySelectorAll('[data-s]')].map(b=>b.dataset.s))].map(i=>ALL.find(x=>x.id===i)),at=l.indexOf(cur),r=[...l.slice(at+1),...l.slice(0,Math.max(at,0))];
+ following=r.find(x=>(db.best[x.id]||0)<x.t.length)||r[0]||cur}
 function finish(){
  halt();const n=cur.t.length,ok=cur.t.filter((_,i)=>log[i]&&log[i].ok).length;
  db.best[cur.id]=Math.max(db.best[cur.id]||0,ok);save();
- $('eT').textContent=ok+' de '+n+(cur.v?'':' frases');$('opina').hidden=cur.c==='n'&&tab==='n';$('eP').textContent=ok===n?db.guide?'¡Muy bien! Ahora intenta en modo Yo solo.':'Todas sin ayuda. Ya puedes usarlas en la vida real.':(cur.v?'¡Buen trabajo! Repasa las que faltaron.':'Repite las que faltaron y sube tu marca.');
+ $('eT').textContent=ok+' de '+n+(cur.v?'':' frases');const kid=cur.c==='n'&&tab==='n';$('opina').hidden=$('wa').hidden=kid;$('more').parentNode.classList.toggle('one',kid);nextUp();$('moreP').textContent='Sigue: '+following.n+'.';$('eP').textContent=ok===n?db.guide?'¡Muy bien! Ahora intenta en modo Yo solo.':'Todas sin ayuda. Ya puedes usarlas en la vida real.':(cur.v?'¡Buen trabajo! Repasa las que faltaron.':'Repite las que faltaron y sube tu marca.');
  $('tEnd').dataset.on=ok===n?'g':ok>=n/2?'y':'r';
  const m=cur.t.filter((_,i)=>!(log[i]&&log[i].ok));
  $('miss').innerHTML=m.length?`<h2>Para repasar</h2><ul>${m.map(q=>`<li><b lang="en">${q[3][0]}</b>${q[4]}<div class="row"><button data-say="${q[3][0]}">Escuchar</button></div></li>`).join('')}</ul>`:'<h2>No te faltó ninguna</h2>';
@@ -404,7 +410,7 @@ const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
 addEventListener('hashchange',route);
 $('lists').onclick=e=>{const b=e.target.closest('[data-s]');if(b)go(b.dataset.s)};
 $('quit').onclick=$('toHome').onclick=()=>go('');
-$('again').onclick=()=>start(cur.id);
+$('more').onclick=()=>go(following.id);$('again').onclick=()=>start(cur.id);
 $('hear').onclick=()=>speak(cur.t[k][0]);$('slow').onclick=()=>speak(cur.t[k][0],.6);
 $('trad').onclick=()=>{const h=$('es').hidden=!$('es').hidden;$('trad').textContent=h?'Traducir':'Ocultar'};
 $('mic').onclick=listen;$('help').onclick=()=>{halt();help()};$('txt').onfocus=halt;
