@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Inglés de planta</title>
+<title>Inglés para la chamba</title>
 <meta name="claude:search" content="App para practicar inglés básico y de fábrica desde el celular. Eliges una situación de trabajo y platicas por voz: la app te habla, te explica en español qué contestar, te escucha por el micrófono y te responde hablando. Una torreta de luces marca si se entendió. Pantallas naranjas y blancas. Tutor de inglés, conversación, maquiladora, parecida a YayTalk.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -61,7 +61,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}#mic.talk{background:var(-
 <body>
 <main id="home">
  <div class="top"><div class="in hero">
-  <div><h1>Inglés de planta</h1><p>Para la vida diaria y para el trabajo. Ella te habla y tú contestas.</p>
+  <div><h1>Inglés para la chamba</h1><p>Para la vida diaria y para el trabajo. Ella te habla y tú contestas.</p>
    <div class="nums"><div><b id="nDays">0</b>días seguidos</div><div><b id="nOk">0</b>frases dichas</div></div></div>
   <div class="tower" id="tHome" data-on="g" aria-hidden="true"><i class="cap"></i><i class="lamp r"></i><i class="lamp y"></i><i class="lamp g"></i><i class="pole"></i><i class="foot"></i></div>
  </div></div>
@@ -328,7 +328,7 @@ function finish(){
  for(const b of document.querySelectorAll('.rate button'))b.setAttribute('aria-pressed','false');
  wa();show('end');es('Terminaste. Dijiste bien '+ok+' de '+n+' frases.')}
 function wa(){const p=i=>document.querySelector('#'+i+' [aria-pressed=true]')?.textContent||'sin contestar';
- $('wa').href='https://wa.me/?text='+encodeURIComponent(`Probé la app Inglés de planta.\nSituación: ${cur.n}\nResultado: ${$('eT').textContent}\n¿Me sirvió?: ${p('q1')}\n¿Pagaría $99 al mes?: ${p('q2')}`)}
+ $('wa').href='https://wa.me/?text='+encodeURIComponent(`Probé la app Inglés para la chamba.\nSituación: ${cur.n}\nResultado: ${$('eT').textContent}\n¿Me sirvió?: ${p('q1')}\n¿Pagaría $99 al mes?: ${p('q2')}`)}
 
 // ---- botones ----
 const route=()=>{const h=location.hash.slice(1);if(h){if(!cur||cur.id!==h)start(h)}else home()};
