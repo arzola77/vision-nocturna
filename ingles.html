@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Inglés para la chamba</title>
+<title>Inglés en familia</title>
 <meta name="claude:search" content="App para que toda la familia aprenda inglés hablando. Trae vocales, abecedario, números y colores para niños, inglés para la vida diaria e inglés para el trabajo, con un perfil por persona. Eliges un tema y practicas por voz: la app te habla, te explica en español qué contestar, te escucha por el micrófono y te responde hablando. Una torreta de luces marca si se entendió. Pantallas naranjas y blancas. Tutor de inglés, parecida a YayTalk.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -65,7 +65,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}#mic.talk{background:var(-
 <body>
 <main id="home">
  <div class="top"><div class="in hero">
-  <div><h1>Inglés para la chamba</h1><p>Para los niños, para la casa y para el trabajo. Escuchas y contestas hablando.</p>
+  <div><h1>Inglés en familia</h1><p>Para los niños, para la casa y para el trabajo. Escuchas y contestas hablando.</p>
    <div class="nums"><div><b id="nDays">0</b>días seguidos</div><div><b id="nOk">0</b>frases dichas</div></div></div>
   <div class="tower" id="tHome" data-on="g" aria-hidden="true"><i class="cap"></i><i class="lamp r"></i><i class="lamp y"></i><i class="lamp g"></i><i class="pole"></i><i class="foot"></i></div>
  </div></div>
@@ -396,7 +396,7 @@ function finish(){
  for(const b of document.querySelectorAll('.rate button'))b.setAttribute('aria-pressed','false');
  wa();show('end');es('Terminaste. Dijiste bien '+ok+' de '+n+'.')}
 function wa(){const p=i=>document.querySelector('#'+i+' [aria-pressed=true]')?.textContent||'sin contestar';
- $('wa').href='https://wa.me/?text='+encodeURIComponent(`Probé la app Inglés para la chamba.\nSituación: ${cur.n}\nResultado: ${$('eT').textContent}\n¿Me sirvió?: ${p('q1')}\n¿Pagaría $99 al mes?: ${p('q2')}`)}
+ $('wa').href='https://wa.me/?text='+encodeURIComponent(`Probé la app Inglés en familia.\nSituación: ${cur.n}\nResultado: ${$('eT').textContent}\n¿Me sirvió?: ${p('q1')}\n¿Pagaría $99 al mes?: ${p('q2')}`)}
 
 // ---- botones ----
 const route=()=>{const h=location.hash.slice(1);if(h){if(!cur||cur.id!==h)start(h)}else home()};
@@ -419,7 +419,7 @@ $('people').onclick=e=>{const i=e.target.dataset.i;if(!i)return;if(i==='+'){$('n
 $('np').onsubmit=e=>e.preventDefault();$('npX').onclick=home;
 $('npK').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=$('npN').value.trim()||{n:'Peque',b:'Yo',f:'Yo'}[b.dataset.k];db=fresh(n,b.dataset.k);all.p.push(db);all.i=all.p.length-1;tab=db.k;$('npN').blur();save();home()};
 $('del').onclick=()=>{if(!sure){sure=true;$('del').textContent='Se borra su avance. Toca otra vez para quitarlo';return}all.p.splice(all.p.indexOf(db),1);all.i=0;db=all.p[0]||fresh('','b');tab=db.k;save();home()};
-$('waP').href='https://wa.me/?text='+encodeURIComponent('Mi hijo o hija probó la app Inglés para la chamba.\n¿Le gustó?: \n¿Qué le falta?: ');
+$('waP').href='https://wa.me/?text='+encodeURIComponent('Mi hijo o hija probó la app Inglés en familia.\n¿Le gustó?: \n¿Qué le falta?: ');
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('play').hidden){halt();$('msg').textContent='En pausa. Toca el botón para seguir.'}});
 $('warn').hidden=!!SR&&self===top;
 route();
