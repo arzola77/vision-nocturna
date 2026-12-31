@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inglés de planta</title>
-<meta name="claude:search" content="App para practicar inglés de fábrica desde el celular. Eliges una situación de trabajo y platicas por voz: la app te habla, te explica en español qué contestar, te escucha por el micrófono y te responde hablando. Una torreta de luces marca si se entendió. Pantallas naranjas y blancas. Tutor de inglés, conversación, maquiladora, parecida a YayTalk.">
+<meta name="claude:search" content="App para practicar inglés básico y de fábrica desde el celular. Eliges una situación de trabajo y platicas por voz: la app te habla, te explica en español qué contestar, te escucha por el micrófono y te responde hablando. Una torreta de luces marca si se entendió. Pantallas naranjas y blancas. Tutor de inglés, conversación, maquiladora, parecida a YayTalk.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#191512);--ink:light-dark(#1d1713,#f7f0ea);--soft:light-dark(#6a5d54,#b9aba0);--line:light-dark(#e6dcd4,#3b322c);--fill:light-dark(#f6efe9,#28211d);--org:#ff7a1f;--on:#1d1713;--ok:light-dark(#137a3d,#5fd58d);--mid:light-dark(#8a5a00,#ffc845);--bad:light-dark(#b3261e,#ff8f85)}
@@ -61,7 +61,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}#mic.talk{background:var(-
 <body>
 <main id="home">
  <div class="top"><div class="in hero">
-  <div><h1>Inglés de planta</h1><p>Ella te habla, tú contestas con tu voz.</p>
+  <div><h1>Inglés de planta</h1><p>Para la vida diaria y para el trabajo. Ella te habla y tú contestas.</p>
    <div class="nums"><div><b id="nDays">0</b>días seguidos</div><div><b id="nOk">0</b>frases dichas</div></div></div>
   <div class="tower" id="tHome" data-on="g" aria-hidden="true"><i class="cap"></i><i class="lamp r"></i><i class="lamp y"></i><i class="lamp g"></i><i class="pole"></i><i class="foot"></i></div>
  </div></div>
@@ -69,7 +69,8 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}#mic.talk{background:var(-
   <h2>¿Cómo quieres practicar?</h2>
   <div class="row rate" id="mode"><button data-m="1">Con ayuda</button><button data-m="0">Yo solo</button></div>
   <p class="muted" id="modeP" style="margin:10px 0 30px"></p>
-  <h2>Toca una situación para empezar</h2><ul class="list" id="list"></ul>
+  <h2>Inglés básico</h2><p class="muted">Para todos. Si vas empezando, empieza por aquí.</p><ul class="list" id="list"></ul>
+  <h2 style="margin-top:38px">Inglés en la fábrica</h2><p class="muted">Para el trabajo, cuando ya te sientas a gusto con lo básico.</p><ul class="list" id="listF"></ul>
   <p class="note">Versión de prueba. La luz indica si el celular entendió tus palabras; no califica tu acento. Al hablar, el navegador puede mandar tu voz a su propio servicio para pasarla a texto. Esta app no la guarda.</p></div>
 </main>
 
@@ -109,6 +110,62 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}#mic.talk{background:var(-
 {
 // Cada turno: [frase en inglés, traducción, qué debes contestar, respuestas válidas, cómo suena]
 const S=[
+{id:'saludos',c:'b',n:'Saludar y presentarte',d:'Tus primeras frases',w:'Persona nueva',t:[
+["Hello! How are you?","¡Hola! ¿Cómo estás?","Dile que estás bien, gracias.",["I am fine, thank you","I am good, thank you","Fine, thank you","Good, thank you","I am fine, thanks"],"áim fáin, zénk yu"],
+["What is your name?","¿Cómo te llamas?","Dile tu nombre.",["My name is...","I am..."],"mái néim is, y tu nombre"],
+["Where are you from?","¿De dónde eres?","Dile que eres de México.",["I am from Mexico","From Mexico"],"áim from Méksicou"],
+["Do you speak English?","¿Hablas inglés?","Dile que un poquito.",["A little","A little bit","Yes, a little","Yes, a little bit"],"a lírol"],
+["Nice to meet you.","Mucho gusto.","Dile que el gusto también es tuyo.",["Nice to meet you too","You too"],"náis tu mit yu tu"],
+["See you later!","¡Nos vemos luego!","Despídete y deséale buen día.",["Goodbye, have a nice day","Have a nice day","Bye, have a nice day","Have a good day","Goodbye, have a good day"],"gudbái, jav a náis déi"]]},
+{id:'familia',c:'b',n:'Tú y tu familia',d:'Habla de tu vida',w:'Vecina',t:[
+["Are you married?","¿Eres casado o casada?","Practica decir que sí, que tienes dos hijos.",["Yes, I have two children","Yes, I have two kids","I have two children","I have two kids"],"yes, ái jav tu chíldren"],
+["How old are they?","¿Cuántos años tienen?","Dile que tienen cinco y ocho años.",["They are five and eight","They are five and eight years old","Five and eight","Five and eight years old"],"dey ar fáiv and éit"],
+["Where do you live?","¿Dónde vives?","Dile que vives cerca de aquí.",["I live near here","I live close to here","Near here"],"ái liv nir jir"],
+["Where do you work?","¿En dónde trabajas?","Dile que trabajas en una fábrica.",["I work in a factory","I work at a factory","In a factory"],"ái uérk in a fáktori"],
+["What do you like to do?","¿Qué te gusta hacer?","Dile que te gusta ver futbol.",["I like to watch soccer","I like watching soccer","I like to watch football"],"ái láik tu uách sóker"],
+["What are you doing tomorrow?","¿Qué vas a hacer mañana?","Dile que vas a descansar.",["I am going to rest","I am going to relax","I will rest"],"áim góuing tu rest"]]},
+{id:'numeros',c:'b',n:'Números, días y hora',d:'Lo que usas a diario',w:'Maestra',t:[
+["What time is it?","¿Qué hora es?","Dile que son las cinco y media.",["It is five thirty","Five thirty"],"its fáiv zérti"],
+["What day is today?","¿Qué día es hoy?","Dile que hoy es lunes.",["Today is Monday","It is Monday","Monday"],"tudéi is mándei"],
+["What time do you start work?","¿A qué hora entras a trabajar?","Dile que empiezas a las siete.",["I start at seven","At seven","I start at seven o'clock","I start work at seven"],"ái start at séven"],
+["What is your day off?","¿Qué día descansas?","Dile que tu día de descanso es el domingo.",["My day off is Sunday","It is Sunday","Sunday"],"mái déi of is sándei"],
+["How many people are there?","¿Cuántas personas hay?","Dile que hay doce personas.",["There are twelve people","Twelve people","There are twelve"],"der ar tuélv pípol"],
+["When is your birthday?","¿Cuándo es tu cumpleaños?","Practica decir que es en mayo.",["It is in May","My birthday is in May","In May"],"its in méi"]]},
+{id:'compras',c:'b',n:'En la tienda',d:'Pregunta precios y paga',w:'Cajera',t:[
+["Can I help you?","¿Te puedo ayudar?","Pregúntale cuánto cuesta esto.",["How much is this","Yes, how much is this","How much does this cost","How much is it"],"jáu moch is dis"],
+["It is twenty dollars.","Cuesta veinte dólares.","Pregúntale si tiene uno más barato.",["Do you have a cheaper one","Do you have one cheaper","Do you have something cheaper"],"du yu jav a chíper uán"],
+["Yes, this one is ten dollars.","Sí, este cuesta diez dólares.","Dile que está bien, que te lo llevas.",["Okay, I will take it","I will take it","Okay, I take it"],"oukéy, áil téik it"],
+["What size do you need?","¿Qué talla necesitas?","Dile que necesitas la talla grande.",["I need a large","I need large","Large","I need size large","I need the large size"],"ái nid a larch"],
+["Cash or card?","¿Efectivo o tarjeta?","Dile que vas a pagar con tarjeta.",["Card, please","I will pay with card","With card","I will pay with a card","Card"],"kard, plis"],
+["Do you want a bag?","¿Quieres una bolsa?","Dile que sí, por favor, y pídele el recibo.",["Yes, please, and the receipt","Yes, and the receipt, please","Yes, please, and a receipt","And the receipt, please"],"yes, plis, and de risít"]]},
+{id:'restaurante',c:'b',n:'En el restaurante',d:'Pide de comer',w:'Mesero',t:[
+["How many people?","¿Cuántas personas?","Dile que una mesa para dos, por favor.",["A table for two, please","Table for two, please","For two, please"],"a téibol for tu, plis"],
+["What would you like to drink?","¿Qué quieres de tomar?","Pídele agua, por favor.",["Water, please","I would like water, please","I want water, please","Some water, please"],"uáter, plis"],
+["Are you ready to order?","¿Ya vas a ordenar?","Dile que quieres una hamburguesa con papas.",["I want a hamburger with fries","I would like a hamburger with fries","I want a burger with fries","A hamburger with fries, please"],"ái uánt a jámberguer uíd fráis"],
+["Anything else?","¿Algo más?","Dile que no, que eso es todo.",["No, that is all","That is all","No, that is it","No, that is everything"],"nóu, dats ol"],
+["How is the food?","¿Qué tal la comida?","Dile que está muy buena.",["It is very good","Very good","It is delicious"],"its véri gud"],
+["Can I get you anything?","¿Te traigo algo?","Pídele la cuenta, por favor.",["The check, please","Can I have the check, please","The bill, please","Can I get the check, please"],"de chek, plis"]]},
+{id:'calle',c:'b',n:'En la calle',d:'Pregunta cómo llegar',w:'Señor en la calle',t:[
+["Hi, are you lost?","Hola, ¿andas perdido?","Dile que sí, que necesitas ayuda.",["Yes, I need help","I need help","Yes, I need some help"],"yes, ái nid jelp"],
+["Where are you going?","¿A dónde vas?","Pregúntale dónde está el banco.",["Where is the bank","Where is a bank"],"uér is de bank"],
+["Go straight and turn left.","Sigue derecho y da vuelta a la izquierda.","Pregúntale si está lejos.",["Is it far","Is it far from here"],"is it far"],
+["No, it is five minutes away.","No, está a cinco minutos.","Pregúntale si puedes ir caminando.",["Can I walk there","Can I walk","Can I go walking"],"can ái uók der"],
+["Yes, it is next to the gas station.","Sí, está al lado de la gasolinera.","Pídele que te lo repita, por favor.",["Can you repeat that, please","Can you repeat, please","Repeat that, please","Can you say that again, please"],"can yu ripít dat, plis"],
+["It is next to the gas station.","Está al lado de la gasolinera.","Dale las gracias por su ayuda.",["Thank you for your help","Thanks for your help","Thank you very much"],"zénk yu for yor jelp"]]},
+{id:'doctor',c:'b',n:'Con el doctor',d:'Explica qué te duele',w:'Doctora',t:[
+["What is wrong?","¿Qué tienes?","Practica decir que te duele la cabeza.",["I have a headache","My head hurts"],"ái jav a jédeik"],
+["When did it start?","¿Cuándo empezó?","Dile que empezó ayer.",["It started yesterday","Yesterday"],"it stárted yésterdei"],
+["Do you have a fever?","¿Tienes fiebre?","Dile que no, que no tienes fiebre.",["No, I do not have a fever","I do not have a fever","No, I do not"],"nóu, ái dóunt jav a fíver"],
+["Are you allergic to anything?","¿Eres alérgico a algo?","Practica decir que no, que no tienes alergias.",["No, I do not have allergies","I do not have any allergies","No, I do not have any allergies","No allergies"],"nóu, ái dóunt jav álerchis"],
+["Take this pill twice a day.","Toma esta pastilla dos veces al día.","Pregúntale por cuántos días.",["For how many days","How many days"],"for jáu méni déis"],
+["For five days.","Por cinco días.","Dile que está bien, gracias doctora.",["Okay, thank you, doctor","Thank you, doctor","Okay, thank you"],"oukéy, zénk yu, dóktor"]]},
+{id:'telefono',c:'b',n:'Por teléfono',d:'Contesta una llamada',w:'Recepcionista',t:[
+["Hello, who is this?","Bueno, ¿quién habla?","Dile quién eres.",["This is...","My name is..."],"dis is, y tu nombre"],
+["How can I help you?","¿En qué te puedo ayudar?","Dile que quieres hacer una cita.",["I want to make an appointment","I would like to make an appointment","I need to make an appointment","I need an appointment"],"ái uánt tu méik an apóintment"],
+["Is tomorrow okay?","¿Está bien mañana?","Dile que sí, que mañana está bien.",["Yes, tomorrow is fine","Tomorrow is fine","Yes, tomorrow is okay","Yes, tomorrow is good"],"yes, tumórrou is fáin"],
+["Morning or afternoon?","¿En la mañana o en la tarde?","Dile que en la tarde, por favor.",["In the afternoon, please","Afternoon, please","The afternoon, please"],"in di afternún, plis"],
+["What is your phone number?","¿Cuál es tu número de teléfono?","Pídele un momento, por favor.",["One moment, please","Just a moment, please","One second, please"],"uán móument, plis"],
+["Thank you. See you tomorrow.","Gracias. Nos vemos mañana.","Dale las gracias y despídete.",["Thank you, goodbye","Thank you, bye","Thanks, goodbye","Thanks, bye"],"zénk yu, gudbái"]]},
 {id:'falla',n:'La máquina se paró',d:'Explícale la falla a un ingeniero',w:'Ingeniero',t:[
 ["What happened to the machine?","¿Qué le pasó a la máquina?","Dile que la máquina se paró.",["The machine stopped","The machine stopped working","It stopped"],"de mashín stopt"],
 ["When did it stop?","¿Cuándo se paró?","Dile que hace diez minutos.",["Ten minutes ago","It stopped ten minutes ago"],"ten mínits agóu"],
@@ -162,10 +219,10 @@ const streak=()=>{let n=0,o=db.days.includes(day())?0:1;while(db.days.includes(d
 // ---- comparar lo dicho con la respuesta ----
 const U='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '),T=',,twenty,thirty,forty,fifty,sixty,seventy,eighty,ninety'.split(',');
 const num=n=>n<20?U[n]:n<100?T[n/10|0]+(n%10?' '+U[n%10]:''):n<1000?U[n/100|0]+' hundred'+(n%100?' '+num(n%100):''):String(n);
-const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/\bcan't\b/g,'can not').replace(/\bcannot\b/g,'can not').replace(/\bwon't\b/g,'will not').replace(/n't\b/g,' not').replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'ll\b/g,' will').replace(/'ve\b/g,' have').replace(/\b(it|that|there|what|where|he|she|nobody|machine|sensor|belt)'s\b/g,'$1 is').replace(/\bok\b/g,'okay').replace(/\d+/g,m=>num(+m)).replace(/[^a-z ]/g,' ').split(/\s+/).filter(Boolean);
+const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/\bcan't\b/g,'can not').replace(/\bcannot\b/g,'can not').replace(/\bwon't\b/g,'will not').replace(/n't\b/g,' not').replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'ll\b/g,' will').replace(/'ve\b/g,' have').replace(/\b(it|that|there|what|where|he|she|nobody|machine|sensor|belt)'s\b/g,'$1 is').replace(/\bok\b/g,'okay').replace(/\$ ?(\d+)/g,'$1 dollars').replace(/(\d):00\b/g,'$1').replace(/\d+/g,m=>num(+m)).replace(/[^a-z ]/g,' ').split(/\s+/).filter(Boolean);
 const neg=w=>w.some(x=>['no','not','nobody','never'].includes(x));
 function compare(said,target){
- const a=norm(said),b=norm(target),m=[...Array(a.length+1)].map(()=>Array(b.length+1).fill(0));
+ const b=norm(target),x=norm(said),a=target.endsWith('...')?x.slice(0,b.length):x,m=[...Array(a.length+1)].map(()=>Array(b.length+1).fill(0));
  for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)m[i][j]=a[i]===b[j]?1+m[i+1][j+1]:Math.max(m[i+1][j],m[i][j+1]);
  const hit=b.map(()=>false);let i=0,j=0;
  while(i<a.length&&j<b.length){if(a[i]===b[j]){hit[j]=true;i++;j++}else if(m[i+1][j]>=m[i][j+1])i++;else j++}
@@ -237,7 +294,8 @@ let cur=null,k=0,log=[],used=false;
 const show=id=>{for(const x of['home','play','end'])$(x).hidden=x!==id;scrollTo(0,0)};
 function home(){
  halt();cur=null;mode();$('nDays').textContent=streak();$('nOk').textContent=db.ok;
- $('list').innerHTML=S.map(s=>`<li><button data-s="${s.id}"><span><h3>${s.n}</h3><span>${s.d}</span></span><span class="score">${s.id in db.best?db.best[s.id]+' de '+s.t.length:'Empezar'}</span></button></li>`).join('');show('home')}
+ const row=s=>`<li><button data-s="${s.id}"><span><h3>${s.n}</h3><span>${s.d}</span></span><span class="score">${s.id in db.best?db.best[s.id]+' de '+s.t.length:'Empezar'}</span></button></li>`;
+ $('list').innerHTML=S.filter(s=>s.c==='b').map(row).join('');$('listF').innerHTML=S.filter(s=>s.c!=='b').map(row).join('');show('home')}
 function mode(){for(const b of $('mode').children)b.setAttribute('aria-pressed',(b.dataset.m==='1')===db.guide);
  $('modeP').textContent=db.guide?'Te dice la frase en inglés y tú la repites. Empieza por aquí.':'Te dice en español qué contestar y tú lo dices en inglés sin ver la respuesta.'}
 function start(id){cur=S.find(s=>s.id===id);if(!cur)return home();k=0;log=[];show('play');turn()}
@@ -263,7 +321,7 @@ function next(){k++;if(k<cur.t.length)turn();else finish()}
 function finish(){
  halt();const n=cur.t.length,ok=cur.t.filter((_,i)=>log[i]&&log[i].ok).length;
  db.best[cur.id]=Math.max(db.best[cur.id]||0,ok);save();
- $('eT').textContent=ok+' de '+n+' frases';$('eP').textContent=ok===n?db.guide?'¡Muy bien! Ahora intenta en modo Yo solo.':'Todas sin ayuda. Ya puedes usarlas en la planta.':'Repite las que faltaron y sube tu marca.';
+ $('eT').textContent=ok+' de '+n+' frases';$('eP').textContent=ok===n?db.guide?'¡Muy bien! Ahora intenta en modo Yo solo.':'Todas sin ayuda. Ya puedes usarlas en la vida real.':'Repite las que faltaron y sube tu marca.';
  $('tEnd').dataset.on=ok===n?'g':ok>=n/2?'y':'r';
  const m=cur.t.filter((_,i)=>!(log[i]&&log[i].ok));
  $('miss').innerHTML=m.length?`<h2>Para repasar</h2><ul>${m.map(q=>`<li><b lang="en">${q[3][0]}</b>${q[4]}<div class="row"><button data-say="${q[3][0]}">Escuchar</button></div></li>`).join('')}</ul>`:'<h2>No te faltó ninguna</h2>';
@@ -276,7 +334,7 @@ function wa(){const p=i=>document.querySelector('#'+i+' [aria-pressed=true]')?.t
 const route=()=>{const h=location.hash.slice(1);if(h){if(!cur||cur.id!==h)start(h)}else home()};
 const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
 addEventListener('hashchange',route);
-$('list').onclick=e=>{const b=e.target.closest('[data-s]');if(b)go(b.dataset.s)};
+$('list').onclick=$('listF').onclick=e=>{const b=e.target.closest('[data-s]');if(b)go(b.dataset.s)};
 $('quit').onclick=$('toHome').onclick=()=>go('');
 $('again').onclick=()=>start(cur.id);
 $('hear').onclick=()=>speak(cur.t[k][0]);$('slow').onclick=()=>speak(cur.t[k][0],.6);
